@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Porta HDMI vista de frente: contorno trapezoidal com os contatos dentro. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="56dp"
+    android:viewportWidth="96" android:viewportHeight="56">
+    <!-- Corpo da porta -->
+    <path
+        android:fillColor="#33FFFFFF"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M6,8 L90,8 L90,28 L78,46 L18,46 L6,28 Z" />
+    <!-- Contatos: duas fileiras -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M17,17h5v7h-5z M27,17h5v7h-5z M37,17h5v7h-5z M47,17h5v7h-5z M57,17h5v7h-5z M67,17h5v7h-5z M77,17h3v7h-3z" />
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M22,30h5v7h-5z M32,30h5v7h-5z M42,30h5v7h-5z M52,30h5v7h-5z M62,30h5v7h-5z M72,30h3v7h-3z" />
+</vector>

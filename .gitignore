@@ -1,0 +1,20 @@
+# APKs de terceiros (Netflix, Kick): sao proprietarios e nao podem ser redistribuidos.
+apks-guardados/
+*.apk
+*.apkm
+
+# Chave de assinatura da tela inicial: privada, nunca publicar.
+tela-inicial/chave/
+*.jks
+*.keystore
+
+# Arquivos gerados na montagem.
+tela-inicial/build/
+
+# Backup do estado original do projetor: contem identificadores do aparelho e nomes de rede.
+backup/
+projetor-hy320-mini-otimizador-main/backup/
+
+# Configuracoes locais do editor.
+.claude/settings.local.json
+.genesys/

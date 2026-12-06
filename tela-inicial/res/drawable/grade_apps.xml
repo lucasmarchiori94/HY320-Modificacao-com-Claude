@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nove quadradinhos: "todos os apps". -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp"
+    android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#FF3C4043"
+        android:pathData="M6,6h9v9h-9z M19.5,6h9v9h-9z M33,6h9v9h-9z M6,19.5h9v9h-9z M19.5,19.5h9v9h-9z M33,19.5h9v9h-9z M6,33h9v9h-9z M19.5,33h9v9h-9z M33,33h9v9h-9z" />
+</vector>
