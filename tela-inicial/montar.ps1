@@ -70,6 +70,9 @@ if ($Instalar) {
   if ($hw -ne 'sun50iw12p1') { throw "ABORTADO: $alvo nao e o projetor (hardware='$hw')." }
   & $adb -s $alvo install -r $apk
   & $adb -s $alvo shell cmd package compile -m speed com.hy320.telainicial | Out-Null
+  # Atalho de imagem pelo botao de configuracao do controle (servico Vigia).
+  & $adb -s $alvo shell appops set com.hy320.telainicial GET_USAGE_STATS allow
+  & $adb -s $alvo shell appops set com.hy320.telainicial SYSTEM_ALERT_WINDOW allow
   & $adb -s $alvo shell cmd package set-home-activity com.hy320.telainicial/.MainActivity
   & $adb -s $alvo shell input keyevent KEYCODE_HOME
 }

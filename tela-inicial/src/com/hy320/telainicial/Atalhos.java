@@ -34,7 +34,7 @@ final class Atalhos {
     /** Cartao "+" que aparece numa categoria vazia. */
     static final String ADICIONAR = "@adicionar";
 
-    private static final String SELETOR_PACOTE = "com.softwinner.awsource";
+    static final String SELETOR_PACOTE = "com.softwinner.awsource";
     private static final String SELETOR_ATIVIDADE = "com.softwinner.awsource.MainActivity";
     private static final String TV_BRO = "com.phlox.tvwebbrowser";
     /** App oficial do Kick para TV. O cartao "Kick" abre ele quando estiver instalado. */
@@ -80,7 +80,6 @@ final class Atalhos {
     private static final int MODO_PREFS = Context.MODE_MULTI_PROCESS;
     private static final String CHAVE_FIXADOS = "fixados";
     private static final String CHAVE_VERSAO = "versao_fixados";
-    private static final String CHAVE_ULTIMO = "ultimo_app";
 
     private Atalhos() {}
 
@@ -173,37 +172,18 @@ final class Atalhos {
         }
         try {
             a.startActivity(i);
-            if (!especial(chave) || HDMI.equals(chave) || KICK.equals(chave)) {
-                a.getSharedPreferences(PREFS, MODO_PREFS).edit().putString(CHAVE_ULTIMO, chave).apply();
-            }
         } catch (Exception e) {
             Toast.makeText(a, "Nao foi possivel abrir.", Toast.LENGTH_SHORT).show();
         }
     }
 
     /**
-     * Volta para o ultimo app aberto (o video, a HDMI) e abre o painel de imagem por cima dele,
-     * para ver o brilho e as cores mudando na hora.
+     * Abre o painel de imagem do sistema por cima da tela atual (brilho, cor, nitidez;
+     * a gama fica em "Advance Settings", no fim do painel).
      */
     static void abrirImagem(Context a) {
-        final Intent painel = intent(a, IMAGEM);
-        String ultimo = a.getSharedPreferences(PREFS, MODO_PREFS).getString(CHAVE_ULTIMO, null);
-        Intent app = ultimo != null ? intent(a, ultimo) : null;
         try {
-            if (app != null && app.resolveActivity(a.getPackageManager()) != null) {
-                a.startActivity(app);
-                // O painel entra depois que o app ja voltou para a frente; antes disso ele fica escondido atras.
-                final Context ctx = a.getApplicationContext();
-                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
-                    try {
-                        ctx.startActivity(painel);
-                    } catch (Exception e) {
-                        // Sem painel: pelo menos o app voltou.
-                    }
-                }, 900);
-            } else {
-                a.startActivity(painel);
-            }
+            a.startActivity(intent(a, IMAGEM));
         } catch (Exception e) {
             Toast.makeText(a, "Nao foi possivel abrir o painel de imagem.", Toast.LENGTH_SHORT).show();
         }

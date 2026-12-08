@@ -54,7 +54,9 @@ Pacote `com.hy320.telainicial`, código em [`tela-inicial/`](tela-inicial/). Fei
   - ícone adaptativo: a camada de fundo cobre o cartão e o desenho da frente fica grande no meio;
   - ícone comum: o cartão ganha a cor da borda do ícone (ou a cor média dele).
 - **Temas:** Claro, Vidro (fundo colorido com cartões translúcidos) e Escuro, com 7 cores de destaque. No tema Vidro os textos têm sombra para ficarem legíveis.
-- **Botão Imagem:** volta para o último app aberto pela tela inicial (o vídeo, a HDMI) e abre o painel de imagem do sistema por cima dele. Assim dá para mexer em brilho, contraste, cor, nitidez e matiz e ver a mudança na hora, com o vídeo tocando atrás.
+- **Botão Imagem:** abre o painel de imagem do sistema por cima da própria tela inicial, sem abrir outro app. Tem brilho, contraste, cor, nitidez e matiz; a **gama** e a temperatura de cor ficam em *Advance Settings*, no fim do painel.
+- **Botão de configuração do controle durante um vídeo:** o sistema sempre abre o menu azul da HTC. O serviço `Vigia` da tela inicial percebe isso, volta na hora para o app que estava aberto (o vídeo, a HDMI) e abre o painel de imagem por cima dele, com o vídeo atrás. Na tela inicial o botão continua abrindo o menu da HTC.
+- **Foco no mesmo lugar:** ao sair de um painel (Imagem, Categorias, Temas, engrenagem) com Voltar, o foco volta para o botão ou app onde estava.
 - **Engrenagem:** abre o menu antigo de configurações da HTC (rede, Bluetooth, projeção, keystone, áudio etc.).
 - **HDMI:** cartão que abre a entrada HDMI do fabricante (`com.softwinner.awsource`).
 - **Kick:** o cartão abre o app oficial de TV se ele estiver instalado; se não estiver, abre o site no navegador TV Bro.
@@ -66,8 +68,9 @@ Pacote `com.hy320.telainicial`, código em [`tela-inicial/`](tela-inicial/). Fei
 |---|---|
 | OK | Abre o app |
 | Segurar OK | Opções do app (mover, categorias, tirar) |
-| Início, depois o botão Imagem | Painel de imagem por cima do último app |
-| Menu (botão do controle) | O próprio sistema abre o menu antigo da HTC |
+| Início, depois o botão Imagem | Painel de imagem por cima da tela inicial |
+| Botão de configuração, com um app ou vídeo aberto | Painel de imagem por cima do vídeo |
+| Botão de configuração, na tela inicial | Menu antigo da HTC |
 
 ### Onde ficam os dados
 
@@ -78,7 +81,6 @@ Tudo fica em `SharedPreferences` (`tela`) do app:
 | `categorias` | JSON com a lista de `{nome, apps}` |
 | `apps_conhecidos` | Apps já vistos, para detectar instalações novas |
 | `tema`, `cor` | Tema e cor de destaque |
-| `ultimo_app` | Último app aberto, usado pelo botão Imagem |
 
 ### Código
 
@@ -91,6 +93,7 @@ Tudo fica em `SharedPreferences` (`tela`) do app:
 | `CategoriasActivity.java` | Painel de categorias |
 | `TemasActivity.java` | Painel de temas |
 | `TodosAppsActivity.java` | Grade com todos os apps instalados |
+| `Vigia.java` | Serviço que troca o menu da HTC pelo painel de imagem quando há um app aberto |
 | `Atalhos.java` | Atalhos especiais (HDMI, Kick, Configurações, Imagem), como abrir cada item, banners e ícones |
 | `Bloco.java` | O cartão 16:9: banner, arte cheia a partir do ícone, foco e rótulo |
 | `Grade.java` | Monta fileiras e grades de cartões |
@@ -208,9 +211,11 @@ Isso vale só para aquela rede Wi-Fi. Para evitar conflito, vale reservar o mesm
 Coisas que não estão documentadas e custaram tempo para descobrir:
 
 - **Não use serviço de acessibilidade.** O fabricante alterou o `services.jar` (`DisplayContent.enableNfxAccessibility`): a cada troca de janela em foco, o sistema apaga a lista de serviços de acessibilidade, exceto o da Netflix (`com.android.nfx`). Religar um serviço faz a janela perder o foco e o controle trava. Por isso não existe atalho global de tecla para o painel de imagem.
-- **Botão Menu (82):** o próprio sistema (`TvWindowManager`) intercepta e abre `com.htc.htcsettings/com.htc.activity.HomeActivity`. Nenhum app recebe essa tecla.
+- **Botão Menu (82) e Settings (176):** o próprio sistema (`PhoneWindowManager.interceptMenuKeyDown`) intercepta e abre `com.htc.htcsettings/com.htc.activity.HomeActivity` (o componente está fixo no código; com `persist.sys.settings_all=1`, que é o padrão aqui, abre sempre). Nenhum app recebe essa tecla.
+  - Contorno usado pela tela inicial: um serviço lê os eventos de uso (`UsageStatsManager`, ~a cada 400 ms) e, quando o menu da HTC abre por cima de outro app, reabre o app e o painel de imagem. Precisa de `appops set com.hy320.telainicial GET_USAGE_STATS allow` e `SYSTEM_ALERT_WINDOW allow` (sem a segunda, o Android 11 bloqueia abrir telas a partir do serviço: "Abort background activity starts").
 - **Teclas 10010 e 10011:** o `TvWindowManager` trata essas teclas (gerenciador de arquivos e `com.android.tv.launcher/...AppsActivity`), mas nenhum mapa de teclas do controle (`/vendor/usr/keylayout/*.kl`) gera esses códigos.
-- **Painel de imagem:** `com.android.tv.settings/.device.displaysound.aw_displaysound.PictureSettingsActivity` é exportado e abre como painel lateral por cima de qualquer app. Tem brilho (backlight), contraste, brilho, nitidez, cor, matiz e modo de imagem. **Não tem gama.**
+- **Painel de imagem:** `com.android.tv.settings/.device.displaysound.aw_displaysound.PictureSettingsActivity` é exportado e abre como painel lateral por cima de qualquer app. Tem brilho (backlight), contraste, brilho, nitidez, cor, matiz e modo de imagem. No fim fica **Advance Settings** (`PictureAdvanceSettingsActivity`, não exportada), com gama, temperatura de cor, DCI, TNR/SNR e luz de fundo dinâmica.
+  - Os valores vão para o serviço HIDL `vendor.aw.homlet.tvsystem.tvserver@1.0::ITvServer` (classe `com.softwinner.PQControl`, gama = índice 11). Um app comum não tem acesso a ele, por isso o ajuste é feito pelo painel do sistema.
   - Para abrir por cima de outro app: abra o app primeiro e chame o painel uns 900 ms depois. Iniciar os dois juntos (`startActivities`) deixa o painel escondido atrás.
 - **Entrada HDMI:** `com.softwinner.awsource/.MainActivity`.
 - **Gerenciador de arquivos:** `com.softwinner.TvdFileManager/.MainUI`.
@@ -224,6 +229,7 @@ Coisas que não estão documentadas e custaram tempo para descobrir:
 | O quê | Comando |
 |---|---|
 | Voltar a tela inicial da HTC | `adb shell pm enable com.htc.htclauncherhighenglishd08` e escolher a tela inicial de novo |
+| Tirar as permissões do atalho de imagem | `adb shell appops set com.hy320.telainicial GET_USAGE_STATS default` e o mesmo com `SYSTEM_ALERT_WINDOW` |
 | Remover a tela própria | `adb shell pm uninstall com.hy320.telainicial` |
 | Reativar um app desativado | `adb shell pm enable <pacote>` |
 | Remover Kick ou Netflix de TV | `adb shell pm uninstall com.kick.mobile` (ou `com.netflix.ninja`) |
@@ -234,7 +240,7 @@ Ao terminar, desligue a **Depuração USB** no projetor.
 
 ## Limitações conhecidas
 
-- **Sem atalho global para o painel de imagem.** Não dá para abri-lo com uma tecla enquanto outro app está em primeiro plano (veja a parte de acessibilidade em [Descobertas sobre o firmware](#descobertas-sobre-o-firmware)). O caminho é Início > Imagem.
+- **Atalho de imagem pelo controle:** o menu azul da HTC aparece por menos de um segundo antes do painel. Com um app aberto, o menu da HTC só é alcançado pela engrenagem da tela inicial.
 - **A entrada HDMI** não mostrou imagem nos testes; não se sabe se funcionava antes das mudanças.
 - **O painel de imagem do sistema** está em inglês.
 - **A tela inicial** foi testada só neste aparelho e firmware.

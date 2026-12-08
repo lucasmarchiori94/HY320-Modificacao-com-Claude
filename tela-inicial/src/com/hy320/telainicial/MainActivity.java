@@ -44,6 +44,10 @@ public class MainActivity extends Activity implements Grade.Acoes {
     private boolean perguntando;
     private final List<Bloco> blocos = new ArrayList<>();
     private int focado = 0;
+    /** Botoes redondos do topo (Imagem, Categorias, Temas, engrenagem). */
+    private final List<View> botoesTopo = new ArrayList<>();
+    /** Botao do topo que estava em foco ao sair da tela; -1 quando o foco estava num app. */
+    private int botaoFocado = -1;
     private int margem;
     private int larguraCartao;
 
@@ -54,6 +58,7 @@ public class MainActivity extends Activity implements Grade.Acoes {
     @Override
     protected void onCreate(Bundle salvo) {
         super.onCreate(salvo);
+        Vigia.iniciar(this);
         tema = Tema.atual(this);
         margem = (int) Bloco.dp(this, 56);
         larguraCartao = (int) Bloco.dp(this, 168);
@@ -148,6 +153,7 @@ public class MainActivity extends Activity implements Grade.Acoes {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(lado, lado);
         lp.leftMargin = (int) Bloco.dp(this, margemEsqDp);
         botao.setLayoutParams(lp);
+        botoesTopo.add(botao);
         return botao;
     }
 
@@ -221,8 +227,14 @@ public class MainActivity extends Activity implements Grade.Acoes {
         } catch (IllegalArgumentException naoRegistrado) {
             // onResume saiu cedo para recriar a tela.
         }
+        // Guarda onde o foco estava, para voltar ao mesmo lugar (app ou botao do topo).
         View v = getCurrentFocus();
-        if (v instanceof Bloco) focado = blocos.indexOf(v);
+        if (v instanceof Bloco) {
+            focado = blocos.indexOf(v);
+            botaoFocado = -1;
+        } else if (botoesTopo.contains(v)) {
+            botaoFocado = botoesTopo.indexOf(v);
+        }
     }
 
     @Override
@@ -257,7 +269,12 @@ public class MainActivity extends Activity implements Grade.Acoes {
             blocos.addAll(Grade.fileira(this, novaFileira(conteudo),
                 new ArrayList<>(Arrays.asList(Atalhos.TODOS)), larguraCartao, this));
         }
-        Grade.focar(blocos, focado);
+        if (botaoFocado >= 0 && botaoFocado < botoesTopo.size()) {
+            final View b = botoesTopo.get(botaoFocado);
+            b.post(b::requestFocus);
+        } else {
+            Grade.focar(blocos, focado);
+        }
     }
 
     /** Se apareceu app novo desde a ultima vez, pergunta em qual categoria ele entra. */
