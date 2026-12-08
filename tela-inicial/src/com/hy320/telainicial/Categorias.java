@@ -51,6 +51,7 @@ final class Categorias {
                     lista.add(cat);
                 }
                 trocarNetflix(c, lista);
+                voltarNetflixCelular(c, lista);
                 return lista;
             } catch (Exception e) {
                 lista.clear();
@@ -80,6 +81,24 @@ final class Categorias {
         fav.add(Atalhos.NETFLIX_CELULAR);
         salvar(c, lista);
         p.edit().putBoolean("netflix_tv_trocada", true).commit();
+    }
+
+    /**
+     * Se a Netflix de TV foi removida (este projetor nao e certificado e ela da erro -13), a de
+     * celular volta para o lugar que era dela em cada categoria.
+     */
+    private static void voltarNetflixCelular(Context c, List<Categoria> lista) {
+        if (Atalhos.disponivel(c, Atalhos.NETFLIX_TV)) return;
+        boolean mudou = false;
+        for (Categoria cat : lista) {
+            int tv = cat.apps.indexOf(Atalhos.NETFLIX_TV);
+            if (tv < 0) continue;
+            cat.apps.remove(Atalhos.NETFLIX_CELULAR);
+            tv = cat.apps.indexOf(Atalhos.NETFLIX_TV);
+            cat.apps.set(tv, Atalhos.NETFLIX_CELULAR);
+            mudou = true;
+        }
+        if (mudou) salvar(c, lista);
     }
 
     private static Categoria nova(String nome, List<String> apps) {

@@ -198,7 +198,8 @@ final class Atalhos {
             case IMAGEM: return "Imagem";
             case TODOS: return "Todos os apps";
             case NETFLIX_TV: return "Netflix";
-            case NETFLIX_CELULAR: return "Netflix (celular)";
+            // So precisa do "(celular)" quando a Netflix de TV tambem esta instalada.
+            case NETFLIX_CELULAR: return disponivel(c, NETFLIX_TV) ? "Netflix (celular)" : "Netflix";
             case ADICIONAR: return "Adicionar apps";
             default:
                 try {

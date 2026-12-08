@@ -166,13 +166,12 @@ Aplicada com o [mini otimizador](projetor-hy320-mini-otimizador-main/) (veja [Cr
 |---|---|---|---|
 | Moonlight | `com.limelight` | F-Droid | Streaming de jogos do PC |
 | Kick (Android TV) | `com.kick.mobile` | APKMirror | Não aparece na Play Store deste aparelho |
-| Netflix (Android TV) 8.3.11 | `com.netflix.ninja` | APKMirror | Feita para controle remoto; a versão de celular é feita para mouse |
 
 ### Apps que vieram do APKMirror
 
-**Qual Netflix de TV usar:** a versão atual (13.x) recusa este projetor. O registro mostra `RASP threat detected (ROOT)`, porque o SELinux do firmware vem permissivo de fábrica. A linha **8.3.x** (variante `arm-v7a`, Android 5.1+, ainda atualizada pela Netflix) não faz essa checagem e abre. É um APK único: `adb install netflix-tv-8.3.11.apk`. Para trocar de uma versão mais nova para ela, desinstale a de TV antes (a de celular, `com.netflix.mediaclient`, é outro app e não é afetada). Como o projetor não é certificado pela Netflix, não há garantia de reprodução.
+**Netflix de TV não funciona neste projetor.** A versão 13.x recusa o aparelho na abertura (`RASP threat detected (ROOT)` no registro, porque o SELinux do firmware vem permissivo de fábrica). A 8.3.11 (linha `arm-v7a`, Android 5.1+) abre, mas a Netflix responde com o erro **-13**, "esta versão não é compatível com o seu aparelho" ([ajuda da Netflix](https://help.netflix.com/en/node/100226)): o projetor não é certificado e só tem Widevine L3 (`liboemcrypto.so` ausente). Por isso fica só a **Netflix de celular** (`com.netflix.mediaclient` 8.121.2), que funciona. Se a de TV for removida, a tela inicial devolve a de celular ao lugar dela e a chama só de "Netflix".
 
-O Kick e a Netflix de TV não aparecem na Play Store porque o aparelho não é certificado. Eles vêm como **pacote dividido** (`.apkm`, que é um zip com `base.apk` e os "splits"). Antes de instalar, confira:
+O Kick não aparece na Play Store porque o aparelho não é certificado. Eles vêm como **pacote dividido** (`.apkm`, que é um zip com `base.apk` e os "splits"). Antes de instalar, confira:
 
 1. **O hash do arquivo baixado** com o SHA-256 que o site mostra.
 2. **A assinatura dos APKs:** `apksigner verify --print-certs base.apk`. O certificado precisa ser o da empresa (na Netflix, `O=Netflix, Inc.`).
