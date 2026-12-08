@@ -56,6 +56,7 @@ Pacote `com.hy320.telainicial`, código em [`tela-inicial/`](tela-inicial/). Fei
 - **Temas:** Claro, Vidro (fundo colorido com cartões translúcidos) e Escuro, com 7 cores de destaque. No tema Vidro os textos têm sombra para ficarem legíveis.
 - **Botão Imagem:** abre o painel de imagem do sistema por cima da própria tela inicial, sem abrir outro app. Tem brilho, contraste, cor, nitidez e matiz; a **gama** e a temperatura de cor ficam em *Advance Settings*, no fim do painel.
 - **Botão de configuração do controle durante um vídeo:** o sistema sempre abre o menu azul da HTC. O serviço `Vigia` da tela inicial percebe isso, volta na hora para o app que estava aberto (o vídeo, a HDMI) e abre o painel de imagem por cima dele, com o vídeo atrás. Na tela inicial o botão continua abrindo o menu da HTC.
+- **Destaque sem cortes:** o cartão ou botão em foco cresce um pouco e aparece sempre inteiro, inclusive na beirada da tela (fim das fileiras, bordas de *Todos os apps*, engrenagem do topo). No último cartão de uma fileira, a seta para o lado não faz nada, em vez de pular para outra fileira.
 - **Foco no mesmo lugar:** ao sair de um painel (Imagem, Categorias, Temas, engrenagem) com Voltar, o foco volta para o botão ou app onde estava.
 - **Engrenagem:** abre o menu antigo de configurações da HTC (rede, Bluetooth, projeção, keystone, áudio etc.).
 - **HDMI:** cartão que abre a entrada HDMI do fabricante (`com.softwinner.awsource`).
