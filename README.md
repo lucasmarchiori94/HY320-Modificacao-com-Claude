@@ -54,7 +54,7 @@ Pacote `com.hy320.telainicial`, código em [`tela-inicial/`](tela-inicial/). Fei
   - ícone adaptativo: a camada de fundo cobre o cartão e o desenho da frente fica grande no meio;
   - ícone comum: o cartão ganha a cor da borda do ícone (ou a cor média dele).
 - **Temas:** Claro, Vidro (fundo colorido com cartões translúcidos) e Escuro, com 7 cores de destaque. No tema Vidro os textos têm sombra para ficarem legíveis.
-- **Botão Imagem:** abre o painel de imagem do sistema por cima da própria tela inicial, sem abrir outro app. Tem brilho, contraste, cor, nitidez e matiz; a **gama** e a temperatura de cor ficam em *Advance Settings*, no fim do painel.
+- **Botão Imagem:** abre um **painel de imagem em português** (`ImagemActivity`) na lateral direita, sem escurecer o que está atrás. Tem modo de imagem, luz de fundo, brilho, contraste, cor, matiz, nitidez, **gama**, temperatura de cor e, em *Avançado*, luz de fundo dinâmica, contraste dinâmico, realce do preto e redução de ruído. As setas ◀ ▶ mudam o valor na hora; *Voltar ao padrão* pede OK duas vezes. No fim há um atalho para o painel original (inglês). Se o serviço de imagem não responder, o botão abre o painel original.
 - **Botão de configuração do controle durante um vídeo:** o sistema sempre abre o menu azul da HTC. O serviço `Vigia` da tela inicial percebe isso, volta na hora para o app que estava aberto (o vídeo, a HDMI) e abre o painel de imagem por cima dele, com o vídeo atrás. Na tela inicial o botão continua abrindo o menu da HTC.
 - **Destaque sem cortes:** o cartão ou botão em foco cresce um pouco e aparece sempre inteiro, inclusive na beirada da tela (fim das fileiras, bordas de *Todos os apps*, engrenagem do topo). No último cartão de uma fileira, a seta para o lado não faz nada, em vez de pular para outra fileira.
 - **Foco no mesmo lugar:** ao sair de um painel (Imagem, Categorias, Temas, engrenagem) com Voltar, o foco volta para o botão ou app onde estava.
@@ -94,6 +94,8 @@ Tudo fica em `SharedPreferences` (`tela`) do app:
 | `CategoriasActivity.java` | Painel de categorias |
 | `TemasActivity.java` | Painel de temas |
 | `TodosAppsActivity.java` | Grade com todos os apps instalados |
+| `ImagemActivity.java` | Painel de imagem em português |
+| `Qualidade.java` | Conversa com o serviço de imagem do projetor (HIDL `ITvServer`) |
 | `Vigia.java` | Serviço que troca o menu da HTC pelo painel de imagem quando há um app aberto |
 | `Atalhos.java` | Atalhos especiais (HDMI, Kick, Configurações, Imagem), como abrir cada item, banners e ícones |
 | `Bloco.java` | O cartão 16:9: banner, arte cheia a partir do ícone, foco e rótulo |
@@ -215,6 +217,7 @@ Coisas que não estão documentadas e custaram tempo para descobrir:
 - **Botão Menu (82) e Settings (176):** o próprio sistema (`PhoneWindowManager.interceptMenuKeyDown`) intercepta e abre `com.htc.htcsettings/com.htc.activity.HomeActivity` (o componente está fixo no código; com `persist.sys.settings_all=1`, que é o padrão aqui, abre sempre). Nenhum app recebe essa tecla.
   - Contorno usado pela tela inicial: um serviço lê os eventos de uso (`UsageStatsManager`, ~a cada 400 ms) e, quando o menu da HTC abre por cima de outro app, reabre o app e o painel de imagem. Precisa de `appops set com.hy320.telainicial GET_USAGE_STATS allow` e `SYSTEM_ALERT_WINDOW allow` (sem a segunda, o Android 11 bloqueia abrir telas a partir do serviço: "Abort background activity starts").
 - **Teclas 10010 e 10011:** o `TvWindowManager` trata essas teclas (gerenciador de arquivos e `com.android.tv.launcher/...AppsActivity`), mas nenhum mapa de teclas do controle (`/vendor/usr/keylayout/*.kl`) gera esses códigos.
+- **Valores de imagem por código:** o painel do sistema usa o serviço HIDL `vendor.aw.homlet.tvsystem.tvserver@1.0::ITvServer` (classe `com.softwinner.PQControl`). Chamadas: `setPQValue(índice, valor)` = 97, `getPQValue(índice)` = 98, `setPictureModeByName` = 99, `getPictureModeName` = 100, `getPictureModeList` = 102, `resetAllSettings` = 103. Índices: 1 brilho, 2 contraste, 3 cor, 4 matiz, 5 nitidez, 6 luz de fundo (0 a 100); 7 TNR, 8 SNR, 9 DCI, 10 extensão de preto (0 desligado a 3 alto); 11 gama (0 a 4 = 1.8, 2.0, 2.1, 2.2, 2.4); 12 temperatura de cor (0 padrão, 1 fria, 2 quente, 3 usuário); 13 luz de fundo dinâmica (0/1). Um app comum consegue chamar pelo `HwBinder` (por reflexão), porque o SELinux está permissivo.
 - **Painel de imagem:** `com.android.tv.settings/.device.displaysound.aw_displaysound.PictureSettingsActivity` é exportado e abre como painel lateral por cima de qualquer app. Tem brilho (backlight), contraste, brilho, nitidez, cor, matiz e modo de imagem. No fim fica **Advance Settings** (`PictureAdvanceSettingsActivity`, não exportada), com gama, temperatura de cor, DCI, TNR/SNR e luz de fundo dinâmica.
   - Os valores vão para o serviço HIDL `vendor.aw.homlet.tvsystem.tvserver@1.0::ITvServer` (classe `com.softwinner.PQControl`, gama = índice 11). Um app comum não tem acesso a ele, por isso o ajuste é feito pelo painel do sistema.
   - Para abrir por cima de outro app: abra o app primeiro e chame o painel uns 900 ms depois. Iniciar os dois juntos (`startActivities`) deixa o painel escondido atrás.
@@ -243,7 +246,7 @@ Ao terminar, desligue a **Depuração USB** no projetor.
 
 - **Atalho de imagem pelo controle:** o menu azul da HTC aparece por menos de um segundo antes do painel. Com um app aberto, o menu da HTC só é alcançado pela engrenagem da tela inicial.
 - **A entrada HDMI** não mostrou imagem nos testes; não se sabe se funcionava antes das mudanças.
-- **O painel de imagem do sistema** está em inglês.
+- **O painel de imagem do sistema** continua em inglês (não aceita tradução por overlay); a tela inicial usa o próprio painel em português no lugar dele.
 - **A tela inicial** foi testada só neste aparelho e firmware.
 
 ## Arquivos

@@ -178,12 +178,14 @@ final class Atalhos {
     }
 
     /**
-     * Abre o painel de imagem do sistema por cima da tela atual (brilho, cor, nitidez;
-     * a gama fica em "Advance Settings", no fim do painel).
+     * Abre o painel de imagem em portugues (ImagemActivity) por cima da tela atual.
+     * Se o servico de imagem nao responder, ele mesmo abre o painel original em ingles.
      */
     static void abrirImagem(Context a) {
         try {
-            a.startActivity(intent(a, IMAGEM));
+            Intent i = new Intent(a, ImagemActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            a.startActivity(i);
         } catch (Exception e) {
             Toast.makeText(a, "Nao foi possivel abrir o painel de imagem.", Toast.LENGTH_SHORT).show();
         }
