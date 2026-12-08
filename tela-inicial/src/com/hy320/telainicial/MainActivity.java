@@ -67,6 +67,7 @@ public class MainActivity extends Activity implements Grade.Acoes {
         raiz.setOrientation(LinearLayout.VERTICAL);
         raiz.setBackground(tema.fundoTela());
         raiz.setPadding(0, (int) Bloco.dp(this, 26), 0, 0);
+        raiz.setClipChildren(false);
         raiz.addView(barraDoTopo());
 
         // As fileiras rolam na vertical; a barra do topo (relogio e botoes) fica parada.
@@ -91,6 +92,9 @@ public class MainActivity extends Activity implements Grade.Acoes {
         barra.setOrientation(LinearLayout.HORIZONTAL);
         barra.setGravity(Gravity.CENTER_VERTICAL);
         barra.setPadding(margem, 0, margem, 0);
+        // O botao em foco cresce um pouco; sem isso a borda direita dele fica cortada.
+        barra.setClipChildren(false);
+        barra.setClipToPadding(false);
 
         TextView inicio = new TextView(this);
         inicio.setText("Início");
@@ -174,13 +178,13 @@ public class MainActivity extends Activity implements Grade.Acoes {
         rolagem.setClipChildren(false);
         rolagem.setClipToPadding(false);
         int folga = (int) Bloco.dp(this, 14);
-        rolagem.setPadding(margem, folga, 0, 0);
+        // Folga nas duas pontas: o ultimo cartao para antes da beirada da tela, sem cortar.
+        rolagem.setPadding(margem, folga, margem, 0);
         // A borda esmaecida faz a rolagem parar antes da beirada, sem cortar o cartao em foco.
         rolagem.setHorizontalFadingEdgeEnabled(true);
         rolagem.setFadingEdgeLength(margem);
         LinearLayout fileira = new LinearLayout(this);
         fileira.setOrientation(LinearLayout.HORIZONTAL);
-        fileira.setPadding(0, 0, margem, 0);
         fileira.setClipChildren(false);
         fileira.setClipToPadding(false);
         rolagem.addView(fileira);
@@ -191,6 +195,35 @@ public class MainActivity extends Activity implements Grade.Acoes {
     /** Rolagem horizontal que reserva espaco nas pontas sem desenhar o esmaecimento. */
     private static final class Fileira extends HorizontalScrollView {
         Fileira(Context c) { super(c); }
+        @Override protected int computeScrollDeltaToGetChildRectOnScreen(android.graphics.Rect r) {
+            int d = super.computeScrollDeltaToGetChildRectOnScreen(r);
+            if (getChildCount() == 0) return d;
+            return Grade.folgaNaRolagem(d, r.left, r.right, getScrollX(), getWidth(),
+                getPaddingLeft(), getPaddingRight(), getChildAt(0).getWidth());
+        }
+        @Override public void requestChildFocus(View filho, View focado) {
+            super.requestChildFocus(filho, focado);
+            if (focado == null) return;
+            // Depois da animacao padrao (que encosta o cartao na beirada), corrige para dentro da folga.
+            post(() -> {
+                if (getChildCount() == 0 || !focado.isAttachedToWindow()) return;
+                android.graphics.Rect r = new android.graphics.Rect();
+                focado.getDrawingRect(r);
+                offsetDescendantRectToMyCoords(focado, r);
+                int alvo = Grade.posicaoComFolga(r.left, r.right, getScrollX(), getWidth(),
+                    getPaddingLeft(), getPaddingRight(), getChildAt(0).getWidth());
+                if (alvo != getScrollX()) smoothScrollTo(alvo, 0);
+            });
+        }
+        @Override public boolean arrowScroll(int direcao) {
+            // No ultimo cartao da fileira, seta para o lado nao faz nada (o Android rolaria de volta
+            // e cortaria o cartao, ou pularia para outra fileira).
+            View atual = findFocus();
+            if (atual != null && android.view.FocusFinder.getInstance().findNextFocus(this, atual, direcao) == null) {
+                return true;
+            }
+            return super.arrowScroll(direcao);
+        }
         @Override protected float getLeftFadingEdgeStrength() { return 0f; }
         @Override protected float getRightFadingEdgeStrength() { return 0f; }
     }
@@ -198,6 +231,15 @@ public class MainActivity extends Activity implements Grade.Acoes {
     /** Rolagem vertical que deixa o titulo da fileira em foco a mostra, sem esmaecer nada. */
     private static final class Coluna extends ScrollView {
         Coluna(Context c) { super(c); }
+        @Override public boolean arrowScroll(int direcao) {
+            // Na ultima fileira, seta para baixo nao rola de volta para cima. (Para cima segue
+            // normal: da primeira fileira o foco sobe para os botoes do topo.)
+            View atual = findFocus();
+            if (direcao == View.FOCUS_DOWN && atual != null && android.view.FocusFinder.getInstance().findNextFocus(this, atual, direcao) == null) {
+                return true;
+            }
+            return super.arrowScroll(direcao);
+        }
         @Override protected float getTopFadingEdgeStrength() { return 0f; }
         @Override protected float getBottomFadingEdgeStrength() { return 0f; }
     }

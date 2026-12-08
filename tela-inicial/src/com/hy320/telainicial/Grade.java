@@ -16,6 +16,35 @@ final class Grade {
 
     private Grade() {}
 
+    /**
+     * Ajuste da rolagem ao focar um cartao. O Android encosta o item na beirada da tela e ignora a
+     * folga (padding) da rolagem; aqui o item para dentro da folga, com espaco para crescer sem corte.
+     * Valores no eixo da rolagem: inicio/fim do item, posicao atual, tamanho da rolagem, folgas e
+     * tamanho do conteudo.
+     */
+    /**
+     * Posicao de rolagem em que o item fica inteiro dentro da folga, mexendo o minimo a partir de
+     * "rolado". Usada depois que o foco muda, por cima da animacao do Android (que encosta na borda).
+     */
+    static int posicaoComFolga(int itemIni, int itemFim, int rolado, int tamanho,
+                               int folgaIni, int folgaFim, int conteudo) {
+        int min = itemFim - (tamanho - folgaFim);
+        int max = itemIni - folgaIni;
+        int s = Math.max(min, Math.min(rolado, max));
+        int limite = Math.max(0, conteudo - (tamanho - folgaIni - folgaFim));
+        return Math.max(0, Math.min(s, limite));
+    }
+
+    static int folgaNaRolagem(int delta, int itemIni, int itemFim, int rolado, int tamanho,
+                              int folgaIni, int folgaFim, int conteudo) {
+        int visIni = rolado + delta + folgaIni;
+        int visFim = rolado + delta + tamanho - folgaFim;
+        if (itemFim > visFim) delta += itemFim - visFim;
+        else if (itemIni < visIni) delta -= visIni - itemIni;
+        int max = Math.max(0, conteudo - (tamanho - folgaIni - folgaFim));
+        return Math.max(-rolado, Math.min(delta, max - rolado));
+    }
+
     /** Uma fileira horizontal, como no Android TV. O nome so aparece no item em foco. */
     static List<Bloco> fileira(Context c, LinearLayout destino, List<String> chaves, int larguraPx, Acoes acoes) {
         destino.removeAllViews();
