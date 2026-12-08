@@ -166,9 +166,11 @@ Aplicada com o [mini otimizador](projetor-hy320-mini-otimizador-main/) (veja [Cr
 |---|---|---|---|
 | Moonlight | `com.limelight` | F-Droid | Streaming de jogos do PC |
 | Kick (Android TV) | `com.kick.mobile` | APKMirror | Não aparece na Play Store deste aparelho |
-| Netflix (Android TV) | `com.netflix.ninja` | APKMirror | Feita para controle remoto; a versão de celular é feita para mouse |
+| Netflix (Android TV) 8.3.11 | `com.netflix.ninja` | APKMirror | Feita para controle remoto; a versão de celular é feita para mouse |
 
 ### Apps que vieram do APKMirror
+
+**Qual Netflix de TV usar:** a versão atual (13.x) recusa este projetor. O registro mostra `RASP threat detected (ROOT)`, porque o SELinux do firmware vem permissivo de fábrica. A linha **8.3.x** (variante `arm-v7a`, Android 5.1+, ainda atualizada pela Netflix) não faz essa checagem e abre. É um APK único: `adb install netflix-tv-8.3.11.apk`. Para trocar de uma versão mais nova para ela, desinstale a de TV antes (a de celular, `com.netflix.mediaclient`, é outro app e não é afetada). Como o projetor não é certificado pela Netflix, não há garantia de reprodução.
 
 O Kick e a Netflix de TV não aparecem na Play Store porque o aparelho não é certificado. Eles vêm como **pacote dividido** (`.apkm`, que é um zip com `base.apk` e os "splits"). Antes de instalar, confira:
 
