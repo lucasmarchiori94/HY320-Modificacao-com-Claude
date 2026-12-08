@@ -182,9 +182,8 @@ Este aparelho é só 32 bits, então instale apenas o split `armeabi_v7a` (e o d
 adb -s <ip>:5555 install-multiple base.apk split_config.armeabi_v7a.apk split_config.xhdpi.apk
 ```
 
-Os APKs da Netflix e do Kick são de propriedade das empresas e **não podem ser redistribuídos**. Por isso não estão neste repositório.
+Os APKs de terceiros (Kick, Netflix) são de propriedade das empresas e **não podem ser redistribuídos**. Por isso não estão neste repositório.
 
-A Netflix de TV abre normalmente (o Widevine responde), mas bloqueia captura de tela. A Netflix de celular (8.121.2) continua instalada como reserva.
 
 ## IP fixo
 
@@ -234,7 +233,7 @@ Coisas que não estão documentadas e custaram tempo para descobrir:
 | Tirar as permissões do atalho de imagem | `adb shell appops set com.hy320.telainicial GET_USAGE_STATS default` e o mesmo com `SYSTEM_ALERT_WINDOW` |
 | Remover a tela própria | `adb shell pm uninstall com.hy320.telainicial` |
 | Reativar um app desativado | `adb shell pm enable <pacote>` |
-| Remover Kick ou Netflix de TV | `adb shell pm uninstall com.kick.mobile` (ou `com.netflix.ninja`) |
+| Remover o Kick de TV | `adb shell pm uninstall com.kick.mobile` |
 | Voltar o IP automático | Menu de rede padrão > rede > Configurações de IP > DHCP |
 | Otimização base | `restaurar-hy320.ps1` do mini otimizador |
 
